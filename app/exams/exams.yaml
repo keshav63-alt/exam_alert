@@ -1,0 +1,250 @@
+# exam-alert-system: exam configuration
+#
+# To add a new exam:
+#   1. Copy any existing block below.
+#   2. Set a unique `code` (UPPER_SNAKE_CASE).
+#   3. Fill in official_domains and application_domains after verifying them
+#      on the actual official website.
+#   4. Set domains_reviewed: true once you have verified every domain.
+#   5. Set is_active: true to enable monitoring.
+#
+# `cycle` overrides the global EXAM_CYCLE env-var for exams that do not
+# follow the standard calendar year (e.g. academic year 2026-27).
+#
+# IMPORTANT: Every domain list below is a best-effort draft.
+# domains_reviewed: false means they have NOT been verified against the
+# official website. Verify each domain before trusting alerts.
+
+exams:
+
+  - code: JEE_MAIN
+    name: JEE Main
+    aliases:
+      - JEE Mains
+      - Joint Entrance Examination Main
+      - JEE Main 2027
+    cycle: "2027"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - jeemain.nta.nic.in
+      - nta.ac.in
+    application_domains:
+      - jeemain.nta.nic.in
+    routine_queries:
+      - "JEE Main 2027 registration open application form site:nta.ac.in"
+      - "JEE Main 2027 registration date notification NTA official"
+      - "JEE Main 2027 application form last date deadline"
+    full_queries:
+      - "JEE Main 2027 registration open official notification"
+      - "JEE Main 2027 application form opening date NTA"
+      - "JEE Main 2027 application deadline extension official"
+      - "JEE Main 2027 correction window official notice"
+      - "site:jeemain.nta.nic.in 2027"
+      - "site:nta.ac.in JEE Main 2027"
+
+  - code: JEE_ADVANCED
+    name: JEE Advanced
+    aliases:
+      - JEE Adv
+      - Joint Entrance Examination Advanced
+      - JEE Advanced 2027
+    cycle: "2027"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - jeeadv.ac.in
+    application_domains:
+      - jeeadv.ac.in
+    routine_queries:
+      - "JEE Advanced 2027 registration open application form official"
+      - "JEE Advanced 2027 registration date notification"
+      - "JEE Advanced 2027 application last date deadline"
+    full_queries:
+      - "JEE Advanced 2027 registration open official notification"
+      - "JEE Advanced 2027 application form opening date"
+      - "JEE Advanced 2027 application deadline extension"
+      - "JEE Advanced 2027 correction window official notice"
+      - "site:jeeadv.ac.in 2027"
+
+  - code: CUET_UG
+    name: CUET UG
+    aliases:
+      - CUET
+      - Common University Entrance Test UG
+      - CUET 2027
+      - CUET UG 2027
+    cycle: "2027"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - cuet.nta.nic.in
+      - nta.ac.in
+    application_domains:
+      - cuet.nta.nic.in
+    routine_queries:
+      - "CUET UG 2027 registration open application form NTA"
+      - "CUET UG 2027 registration date notification official"
+      - "CUET 2027 application form last date deadline"
+    full_queries:
+      - "CUET UG 2027 registration open official notification"
+      - "CUET UG 2027 application form opening date NTA"
+      - "CUET UG 2027 application deadline extension official"
+      - "CUET UG 2027 correction window official notice"
+      - "site:cuet.nta.nic.in 2027"
+      - "site:nta.ac.in CUET UG 2027"
+
+  - code: VITEEE
+    name: VITEEE
+    aliases:
+      - VIT Engineering Entrance Examination
+      - VIT EEE
+      - VITEEE 2027
+    cycle: "2027"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - vit.ac.in
+      - viteee.vit.ac.in
+    application_domains:
+      - viteee.vit.ac.in
+    routine_queries:
+      - "VITEEE 2027 registration open application form official"
+      - "VITEEE 2027 registration date notification VIT"
+      - "VITEEE 2027 application last date deadline"
+    full_queries:
+      - "VITEEE 2027 registration open official notification"
+      - "VITEEE 2027 application form opening date VIT"
+      - "VITEEE 2027 application deadline extension"
+      - "VITEEE 2027 correction window official"
+      - "site:vit.ac.in VITEEE 2027"
+      - "site:viteee.vit.ac.in 2027"
+
+  - code: UGEE
+    name: UGEE
+    aliases:
+      - Undergraduate Entrance Examination
+      - IIIT Hyderabad entrance
+      - UGEE 2027
+    cycle: "2027"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - ugee.iiit.ac.in
+      - iiit.ac.in
+    application_domains:
+      - ugee.iiit.ac.in
+    routine_queries:
+      - "UGEE 2027 registration open application form IIIT Hyderabad"
+      - "UGEE 2027 registration date notification official"
+      - "UGEE IIIT Hyderabad 2027 application last date"
+    full_queries:
+      - "UGEE 2027 registration open official notification IIIT Hyderabad"
+      - "UGEE 2027 application form opening date"
+      - "UGEE 2027 application deadline extension official"
+      - "UGEE 2027 correction window"
+      - "site:ugee.iiit.ac.in 2027"
+      - "site:iiit.ac.in UGEE 2027"
+
+  - code: TG_EAPCET
+    name: TG EAPCET
+    aliases:
+      - TS EAMCET
+      - Telangana EAPCET
+      - TG EAPCET 2027
+      - EAPCET 2027
+    cycle: "2027"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - tgeapcet.nic.in
+      - tgche.ac.in
+    application_domains:
+      - tgeapcet.nic.in
+    routine_queries:
+      - "TG EAPCET 2027 registration open application form official"
+      - "TG EAPCET 2027 registration date notification Telangana"
+      - "EAPCET 2027 application last date deadline"
+    full_queries:
+      - "TG EAPCET 2027 registration open official notification"
+      - "TG EAPCET 2027 application form opening date"
+      - "TG EAPCET 2027 application deadline extension official"
+      - "TG EAPCET 2027 correction window official notice"
+      - "site:tgeapcet.nic.in 2027"
+      - "site:tgche.ac.in EAPCET 2027"
+
+  - code: ISI
+    name: ISI Admission Test
+    aliases:
+      - ISI
+      - Indian Statistical Institute admission
+      - ISI 2027
+    cycle: "2027"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - isical.ac.in
+    application_domains:
+      - isical.ac.in
+    routine_queries:
+      - "ISI admission test 2027 registration open application form"
+      - "ISI 2027 registration date notification official"
+      - "Indian Statistical Institute 2027 application last date"
+    full_queries:
+      - "ISI admission test 2027 registration open official notification"
+      - "ISI 2027 application form opening date"
+      - "ISI admission 2027 deadline extension official"
+      - "Indian Statistical Institute admission 2027 correction window"
+      - "site:isical.ac.in 2027 admission"
+
+  - code: GITAM_GAT
+    name: GITAM GAT
+    aliases:
+      - GAT
+      - GITAM Admission Test
+      - GITAM GAT 2027
+    cycle: "2027"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - gitam.edu
+    application_domains:
+      - gitam.edu
+    routine_queries:
+      - "GITAM GAT 2027 registration open application form official"
+      - "GITAM GAT 2027 registration date notification"
+      - "GITAM admission test 2027 application last date"
+    full_queries:
+      - "GITAM GAT 2027 registration open official notification"
+      - "GITAM GAT 2027 application form opening date"
+      - "GITAM GAT 2027 application deadline extension"
+      - "GITAM admission test 2027 correction window"
+      - "site:gitam.edu GAT 2027"
+
+  - code: INSPIRE_SHE
+    name: INSPIRE-SHE
+    aliases:
+      - INSPIRE SHE
+      - INSPIRE Scholarship
+      - DST INSPIRE
+      - INSPIRE-SHE 2027
+    # INSPIRE-SHE uses an academic year cycle
+    cycle: "2026-27"
+    is_active: true
+    domains_reviewed: false
+    official_domains:
+      - online-inspire.gov.in
+      - dst.gov.in
+    application_domains:
+      - online-inspire.gov.in
+    routine_queries:
+      - "INSPIRE SHE scholarship 2027 registration open application form DST"
+      - "INSPIRE scholarship 2026-27 notification official DST"
+      - "INSPIRE SHE application last date 2027"
+    full_queries:
+      - "INSPIRE SHE scholarship 2026-27 registration open official notification"
+      - "INSPIRE SHE 2027 application form opening date DST"
+      - "INSPIRE scholarship 2026-27 deadline extension official"
+      - "DST INSPIRE SHE eligible basic science programmes 2027"
+      - "site:online-inspire.gov.in 2027"
+      - "site:dst.gov.in INSPIRE scholarship 2027"
