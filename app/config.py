@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     groq_model: str = "qwen/qwen3.8-27b"
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
+    telegram_webhook_secret: str = ""
+    exam_alert_jobpool_name: str = ""
+    exam_alert_scan_function_name: str = "project_rainfall_function"
 
     # ── Supabase / Postgres ───────────────────────────────────────────────────
     supabase_url: str = ""
@@ -61,6 +64,7 @@ class Settings(BaseSettings):
     # One comprehensive automatic scan and Telegram digest per interval.
     full_scan_interval_days: int = 7
     max_groq_pages_per_exam: int = 3
+    run_local_scheduler: bool = True
 
     # ── Defaults ──────────────────────────────────────────────────────────────
     exam_cycle: str = "2027"

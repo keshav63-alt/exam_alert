@@ -94,6 +94,10 @@ def configure_root_logger(level: str = "INFO") -> None:
     numeric = getattr(logging, level.upper(), logging.INFO)
     root = logging.getLogger()
     root.setLevel(numeric)
+    # HTTP client logs include full request URLs. Telegram Bot API URLs contain
+    # the bot token in the path, so never emit those URLs at INFO level.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     # Avoid adding duplicate handlers on reconfiguration
     if _get_handler() not in root.handlers:
         root.addHandler(_get_handler())

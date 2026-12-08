@@ -19,13 +19,19 @@ async def run() -> None:
     settings.require("TELEGRAM_CHAT_ID")
     await ExamRepository.upsert_from_config()
     bot_app = build_application()
-    scheduler = create_scheduler()
+    scheduler = create_scheduler() if settings.run_local_scheduler else None
     await bot_app.initialize()
     await bot_app.start()
     if bot_app.updater:
         await bot_app.updater.start_polling(allowed_updates=["message"])
-    scheduler.start()
-    log.info("application.started full_scan_days=%d timezone=%s", settings.full_scan_interval_days, settings.timezone)
+    if scheduler:
+        scheduler.start()
+    log.info(
+        "application.started scheduler_enabled=%s full_scan_days=%d timezone=%s",
+        settings.run_local_scheduler,
+        settings.full_scan_interval_days,
+        settings.timezone,
+    )
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -41,7 +47,8 @@ async def run() -> None:
         log.info("application.interrupted")
     finally:
         log.info("application.shutting_down")
-        scheduler.shutdown(wait=False)
+        if scheduler:
+            scheduler.shutdown(wait=False)
         if bot_app.updater and bot_app.updater.running:
             await bot_app.updater.stop()
         if bot_app.running:

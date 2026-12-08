@@ -49,7 +49,37 @@ async def scan_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     await _scan_for(update, exam)
 
 
+async def _enqueue_scan(update: Update, exam) -> None:
+    """Submit manual scans to the Catalyst Job Function when configured."""
+    import zcatalyst_sdk
+
+    try:
+        catalyst_app = zcatalyst_sdk.initialize()
+        job_scheduling = catalyst_app.job_scheduling()
+        params = {"chat_id": str(update.effective_chat.id), "scan_kind": "manual"}
+        if exam:
+            params["exam_code"] = exam.code
+        job_scheduling.JOB.submit_job({
+            "job_name": "telegram_manual_scan",
+            "jobpool_name": settings.exam_alert_jobpool_name,
+            "target_type": "Function",
+            "target_name": settings.exam_alert_scan_function_name,
+            "params": params,
+            "job_config": {"number_of_retries": 0},
+        })
+    except Exception:
+        log.exception("telegram.scan_enqueue_failed")
+        await _reply(update, "I couldn’t queue the scan right now. Please try again shortly.")
+        return
+
+    target = f"{escape(exam.name)} only" if exam else "your saved exam watchlist"
+    await _reply(update, f"Queued a scan for {target}. I’ll send the result here when it finishes.")
+
+
 async def _scan_for(update: Update, exam) -> None:
+    if settings.exam_alert_jobpool_name:
+        await _enqueue_scan(update, exam)
+        return
     await _reply(update, f"Checking {escape(exam.name)} only. This can take a little while." if exam else "Checking your saved exam watchlist. This can take a little while.")
     from app.services.monitoring_service import run_scan
     from app.exams.query_builder import ScanMode

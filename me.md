@@ -185,6 +185,8 @@ Only the configured Telegram chat is authorized. Plain text messages are saved t
 
 In local mode, `/scan` calls the scan service directly. In Catalyst mode, it uses `zcatalyst_sdk` and the configured Function Job Pool. The queued Catalyst job is what performs the manual scan and sends the result.
 
+Catalyst Python SDK submission is made through `job_scheduling().JOB.submit_job(...)`; the pool name is passed as `jobpool_name` in the job metadata.
+
 ## 4. Exam setup and search queries
 
 ### `app/exams/exams.yaml`
