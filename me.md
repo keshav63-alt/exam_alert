@@ -2,6 +2,106 @@
 
 This document explains how the current code runs, where each flow starts, and how the main parts work together. The shared implementation lives in `app/`. Catalyst function bundles contain copies of that package; run `scripts/prepare_catalyst.ps1` after changing `app/` and before deploying so those copies stay current.
 
+## Flowchart — start here
+
+```mermaid
+flowchart TD
+    A[Telegram user or scheduled trigger] --> B{How is the app running?}
+    B -->|Local| C[app/main.py: Telegram polling]
+    B -->|Catalyst Telegram update| D[telegram_webhook_function/main.py]
+    B -->|Catalyst scheduled/manual job| E[project_rainfall_function/main.py]
+    C --> F[Telegram command handlers]
+    D --> F
+    F -->|/status, /open, /upcoming, etc.| G[Read preferences and verified records from Supabase]
+    F -->|/scan| H[Queue Catalyst Function job or run scan locally]
+    E --> H
+    H --> I[monitoring_service.run_scan]
+    I --> J[Load active exam watchlist and YAML configuration]
+    J --> K[Build routine or full Tavily queries]
+    K --> L[Tavily search, extract, normalize, deduplicate]
+    L --> M[Keep official source candidates]
+    M --> N[Groq extracts structured facts]
+    N --> O[Pydantic schema validation]
+    O --> P[Verify domain, evidence, dates, and cycle]
+    P --> Q[Upsert announcement and scan history in Supabase]
+    Q --> R{Verified and notification-eligible?}
+    R -->|Yes| S[Create deduplicated notification outbox item]
+    R -->|No| T[Store for review or skip alert]
+    S --> U[Send Telegram message and record delivery]
+    E -->|Weekly full scan succeeds| V[Send verified 7-day digest]
+    W[Daily reminder job] --> X[Find verified deadlines 7, 3, or 1 days away]
+    X --> R
+```
+
+## Folder and file guide
+
+### Root project files
+
+| Path | Purpose and logic |
+| --- | --- |
+| `app/` | Authoritative shared Python application code. Both local runs and Catalyst bundles use this logic. |
+| `functions/` | Separate deployable Catalyst functions. Each function has its own entry point, runtime config, requirements, and a copied `app/` package. |
+| `alembic/` | Database schema migration scripts. `versions/` applies schema changes in order to Supabase Postgres. |
+| `scripts/` | PowerShell deployment helpers: copy shared app code into Catalyst bundles and register the Telegram webhook. |
+| `tests/` | Automated tests for settings, exam configuration, database, search, extraction, verification, repository behavior, and notifications. |
+| `pyproject.toml` | Python project metadata, dependencies, and tool configuration used by `uv`. |
+| `uv.lock` | Exact resolved dependency versions for repeatable installs. |
+| `alembic.ini` | Alembic configuration and migration entry point. |
+| `catalyst.json` | Catalyst project resource configuration, including function targets. |
+| `.env.example` | Names of expected environment variables with blank placeholders; it contains no credentials. Copy to `.env` for local setup. |
+| `README.md` | Setup, usage commands, configuration, and deployment instructions. |
+| `AGENTS.md`, `kiro.md`, `CLAUDE.md` | Project/developer instruction and planning documents; these are not runtime modules. |
+| `me.md` | This code-flow and folder reference. |
+
+### `app/` — shared application logic
+
+| Folder/file | Main responsibility |
+| --- | --- |
+| `app/main.py` | Local process entry point: initializes database config and Telegram bot, starts polling and optional APScheduler, and shuts down cleanly. |
+| `app/config.py` | Loads environment settings and `.env`; validates values and provides `settings.require()` for required configuration. |
+| `app/core/` | Shared foundations: `logging.py` configures/redacts logs; `exceptions.py` defines application errors. |
+| `app/exams/` | Exam metadata and query selection. `exams.yaml` holds configurable exam names/domains/cycles/queries; `exam_config.py` loads it; `query_builder.py` selects routine or full queries. |
+| `app/search/` | Discovery layer. `tavily_client.py` wraps Tavily search/extract; `extractor.py` normalizes/deduplicates URLs and makes candidate pages; `schemas.py` describes candidate data. |
+| `app/intelligence/` | Groq layer. `groq_client.py` requests structured extraction and intent parsing; `prompts.py` holds prompt text; `schemas.py` validates extracted announcement fields and statuses. |
+| `app/verification/` | Alert safety checks. Domain, evidence, and date validators are combined by the verification entry point; `schemas.py` describes verification outcome and reasons. |
+| `app/database/` | Persistence layer. `models.py` defines SQLAlchemy tables; `session.py` manages async Postgres engine/sessions; `repository.py` reads/writes exams, scans, announcements, events, and notifications; `hashing.py` supports unchanged-content detection. |
+| `app/services/` | Business workflows. `monitoring_service.py` orchestrates a scan end-to-end; `notification_service.py` checks eligibility, enqueues deduplicated alerts, and processes delivery retries. |
+| `app/notifications/` | Telegram bot setup, command handlers, chat authorization, watchlist/application actions, and message formatting. |
+| `app/scheduler/` | APScheduler jobs for weekly comprehensive scans, catch-up after downtime, digest messages, and deadline reminders. |
+
+Each Python subfolder has an `__init__.py` so Python can import it as part of the `app` package. These files may be empty; they mark package boundaries.
+
+### `functions/` — Zoho Catalyst deployment bundles
+
+| Path | Purpose and logic |
+| --- | --- |
+| `functions/telegram_webhook_function/main.py` | HTTP entry point called by Telegram. Checks the webhook secret and request body, then dispatches the update to the shared Telegram handlers. |
+| `functions/telegram_webhook_function/catalyst-config.json` | Declares the webhook function runtime/type for Catalyst. |
+| `functions/telegram_webhook_function/requirements.txt` | Dependencies needed by the webhook bundle, including Flask and the shared app's packages. |
+| `functions/telegram_webhook_function/app/` | Deployment copy of shared `app/`; generated/refreshed by `scripts/prepare_catalyst.ps1`. |
+| `functions/project_rainfall_function/main.py` | Catalyst Job Function entry point. Distinguishes queued manual scans from the scheduled weekly full scan and reports job success/failure. |
+| `functions/project_rainfall_function/catalyst-config.json` | Declares the scan function runtime/type. |
+| `functions/project_rainfall_function/catalyst-inputs.json` | Catalyst job input definition/configuration for this function. |
+| `functions/project_rainfall_function/requirements.txt` | Dependencies needed by the scan job bundle. |
+| `functions/project_rainfall_function/app/` | Another deployment copy of shared `app/`, refreshed by the preparation script. |
+
+Edit files in the root `app/` folder as the source of truth. After edits, run `scripts/prepare_catalyst.ps1` before `catalyst deploy --only functions`; otherwise Catalyst can receive stale copies.
+
+### `alembic/` — database schema history
+
+- `alembic/env.py` connects Alembic metadata to SQLAlchemy models and database settings.
+- `alembic/versions/` stores ordered migration files. Each migration has an `upgrade()` function to add/change schema and a `downgrade()` function where reversal is supported.
+- Run `uv run alembic upgrade head` to apply all pending migrations to the configured database.
+
+### `scripts/` — setup and deployment helpers
+
+- `prepare_catalyst.ps1` copies root `app/` into both Catalyst function bundles, excluding Python cache files.
+- `set_telegram_webhook.ps1` reads the bot token and webhook secret from local `.env`, then asks Telegram to send updates to the supplied deployed webhook URL.
+
+### `tests/` — behavior checks
+
+`conftest.py` provides shared pytest fixtures. `test_task1_settings.py` through `test_task8_notifications.py` cover settings, exam configuration, database, search, intelligence, verification, repository, and notification logic. Tests should mock external services so normal unit tests do not need live Tavily, Groq, Telegram, or Supabase credentials.
+
 ## 1. Big picture
 
 The backend has two ways to receive work:
